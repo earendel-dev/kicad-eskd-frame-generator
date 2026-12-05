@@ -60,7 +60,8 @@ ENGLISH = dict(zip(
      "Cancelled", "Total sheets", "Document no.", "Covering document no. and date", "Signature"),
 ))
 ENGLISH.update({"Строка": "Row", "Куда входит": "Used in", "Документ на поставку": "Supply document",
-                "Организация": "Organization", "Протокол и дата": "Approval record and date"})
+                "Организация": "Organization", "Протокол и дата": "Approval record and date",
+                "Общее количество": "Total qty"})
 CUSTOMER = frozenset({27, 28, 29, 30})
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -697,7 +698,9 @@ class DrawingSheet:
     def specification_table(self, first):
         # GOST R 2.106-2019 Appendix A and GOST 2.701-2008 figures 4 and 5.
         bottom = 40 if first else 15
-        header = self.h - 15
+        register = self.s.document_table
+        header_height = {"register-specifications": 20, "register-references": 20, "register-approvals": 27}.get(register, 15)
+        header = self.h - header_height
         parts = self.s.document_table.startswith("parts")
         zoned = self.s.document_table == "parts-zones"
         columns = ((6, "Формат"), (6, "Зона"), (8, "Поз."), (70, "Обозначение"),
@@ -707,32 +710,41 @@ class DrawingSheet:
                 (20, "Поз. обозначение"), (110, "Наименование"), (10, "Кол."), (37 if zoned else 45, "Примечание"))
         register_columns = {
             "register-specifications": ((7, "Строка"), (70, "Обозначение"), (130, "Наименование"),
-                                        (70, "Куда входит"), (10, "Кол."), (108, "Примечание")),
+                                        (70, "Обозначение"), (10, "Кол."), (12, "Общее количество"), (96, "Примечание")),
             "register-references": ((7, "Строка"), (70, "Обозначение"), (108, "Наименование")),
             "register-approvals": ((7, "Строка"), (95, "Наименование"), (70, "Документ на поставку"),
                                    (75, "Организация"), (38, "Протокол и дата"), (70, "Куда входит"), (40, "Примечание")),
         }
         is_register = self.s.document_table in register_columns
         columns = register_columns.get(self.s.document_table, columns)
+        row_count = (24 if first else 29) if is_register else int((header - bottom) // 8)
+        rows_bottom = header - 8 * row_count if is_register else bottom
         x = 0
         for index, (width, label) in enumerate(columns):
-            rotated = width <= 8
-            self.text(label, f"Specification header {index + 1}", x + width / 2, self.h - 7.5,
-                      14 if rotated else width - 0.7, width - 0.7 if rotated else 14,
+            grouped = register == "register-specifications" and index in (3, 4)
+            height = header_height - (6 if grouped else 0)
+            rotated = width <= 8 or (register == "register-specifications" and index == 5)
+            self.text(label, f"Specification header {index + 1}", x + width / 2, header + height / 2,
+                      height - 1 if rotated else width - 0.7, width - 0.7 if rotated else height - 1,
                       anchor="lt", rotate=90 if rotated else 0)
             x += width
             if x < self.w:
-                self.line(x, bottom, x, self.h, "lt", name="Specification column")
+                column_top = self.h - 6 if register == "register-specifications" and index == 3 else self.h
+                self.line(x, rows_bottom, x, column_top, "lt", name="Specification column")
+        if register == "register-specifications":
+            self.text("Куда входит", "Where used group", 247, self.h - 3, 79, 5, anchor="lt")
+            self.line(207, self.h - 6, 287, self.h - 6, "lt", name="Where used group")
         self.line(0, header, self.w, header, "lt", name="Specification header baseline")
-        if self.w > 185:
+        if is_register:
+            self.line(0, rows_bottom, self.w, rows_bottom, "lt", name="Table lower edge")
+        elif self.w > 185:
             self.line(0, bottom, self.w - 185, bottom, "lt", name="Table lower edge")
-        row_count = int((header - bottom) // 8)
         for row in range(1, row_count):
-            y = bottom + (header - bottom) * row / row_count
+            y = rows_bottom + (header - rows_bottom) * row / row_count
             self.line(0, y, self.w, y, "lt", thick=False, name="Specification row")
         if is_register:
             for row in range(row_count):
-                y = header - (header - bottom) * (row + 0.5) / row_count
+                y = header - (header - rows_bottom) * (row + 0.5) / row_count
                 self.text(str(row + 1), "Register row number", 3.5, y, 6, 7, anchor="lt")
 
     def change_record(self):
@@ -787,7 +799,8 @@ class DrawingSheet:
             if s.footer != "none":
                 self.text("Формат " + s.paper, "SPDS format", self.w - 37, -2.5, 34, 4.4)
         elif s.ink == "paper":
-            self.inventory(first=not s.standard_layout)
+            if not (s.standard_layout and s.even):
+                self.inventory(first=not s.standard_layout)
             self.top_designation(first=not s.standard_layout)
             if s.standard_layout and s.profile not in {"drawing-next", "text-next", "duplex-even", "duplex-odd"}:
                 if s.profile in {"drawing", "drawing-all", "text"}:
