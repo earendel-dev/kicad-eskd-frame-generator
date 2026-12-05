@@ -73,8 +73,12 @@ def create_catalog(root):
                        "spds-3", orientation="landscape", approval=True))
     heading = "| File or template | Purpose | Page size |\n| --- | --- | --- |\n"
     listing = heading + "\n".join(entries) + "\n"
-    (worksheets / "README.md").write_text("# Drawing sheets\n\nSelect a worksheet in KiCad **File → Page Settings**. "
-                                          "Set the page size listed below.\n\n" + listing, encoding="utf-8")
+    (worksheets / "README.md").write_text(
+        "# Drawing sheets\n\nOpen **File → Page Settings**, set the page size listed below, and select a worksheet "
+        "under **Drawing Sheet** to replace the built-in frame.\n\nIf a frame is already drawn as graphics, "
+        "use `a4-outline-only.kicad_wks` to add just the A4 paper outline. "
+        "Clear **Print drawing sheet** or **Plot drawing sheet** to omit the worksheet completely from output.\n\n"
+        + listing, encoding="utf-8")
     (templates / "README.md").write_text("# KiCad project templates\n\nCopy the template directories to `KICAD_USER_TEMPLATE_DIR`. "
                                          "In KiCad select **File → New Project from Template → User Templates**.\n\n"
                                          + listing, encoding="utf-8")

@@ -547,15 +547,30 @@ class DrawingSheet:
                 self.line(start, self.h, start, self.h + 5, thick=False, name="Отметка зоны")
                 if self.s.footer != "outside" or start < self.w - 108:
                     self.line(start, 0, start, -5, thick=False, name="Отметка зоны")
+        first_only = self.s.standard_layout and self.s.profile in {"drawing", "drawing-all"} and {24, 25} & self.s.graphs
+        if first_only:
+            self.visible = "page1only"
+            self.side_zone_marks(step_y, upper=True)
+            self.visible = "notonpage1"
+            self.side_zone_marks(step_y, upper=False)
+            self.visible = ""
+        else:
+            self.side_zone_marks(step_y, upper=True)
+
+    def side_zone_marks(self, step_y, upper):
         used = [(0, 145)] if self.s.inventory_lower else []
-        used += [(167, 227)] if 24 in self.s.graphs else []
-        used += [(227, 287)] if 25 in self.s.graphs else []
+        used += [(167, 227)] if upper and 24 in self.s.graphs else []
+        used += [(227, 287)] if upper and 25 in self.s.graphs else []
         free = []
         before = 0
         for start, stop in used + [(self.h, self.h)]:
             if start > before:
                 free.append((before, start))
                 self.line(-5, before, -5, start, "lb", False, "Левая граница зон")
+                if before == 0:
+                    self.line(-5, 0, 0, 0, "lb", False, "Левая граница зон")
+                if start == self.h:
+                    self.line(-5, self.h, 0, self.h, "lb", False, "Левая граница зон")
             before = stop
         for i in range(ceil(self.s.height/step_y)):
             start = i*step_y - 5
@@ -630,6 +645,7 @@ class DrawingSheet:
             cell("", 175, 185, 0, 8, "7", "${#}")
             cell("", 65, 175, 0, 15, "1", "${COMMENT1}")
         else:
+            line(0, header, 65, header)
             for y in range(5, header, 5):
                 line(0, y, 65, y, False)
             for col in (20, 40, 55):

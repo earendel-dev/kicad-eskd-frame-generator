@@ -17,6 +17,14 @@ The worksheet uses corner-relative coordinates so its contents stay aligned with
 
 In a generated project, additional `ESKD_*` values can be edited as KiCad project text variables. Standalone worksheets use standard KiCad title-block metadata and keep other values editable in the Drawing Sheet Editor.
 
+## Replace the built-in KiCad frame
+
+1. In the Schematic Editor or PCB Editor, open **File → Page Settings**. Set the paper size and select your generated `.kicad_wks` file under **Drawing Sheet**. The custom worksheet replaces the built-in worksheet.
+2. If your frame is already drawn as graphics in the design and you just need the outer paper outline, choose `a4-outline-only.kicad_wks` from the catalog or generate an outline-only worksheet for the required size.
+3. To print only the graphics in your design, clear **Print drawing sheet** in **File → Print**. For plot exports, clear **Plot drawing sheet**. Leave the option enabled when the selected worksheet supplies your frame or outer outline.
+
+See the KiCad manuals for the [Schematic Editor](https://docs.kicad.org/10.0/en/eeschema/eeschema.html#sheet-title-block) and [PCB Editor](https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#sheet-title-block).
+
 ## Layout modes
 
 - **Free layout** exposes independent frame and field controls where the selected form supports them. Placement and size checks still apply.
