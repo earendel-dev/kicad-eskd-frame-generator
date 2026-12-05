@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
 from math import ceil
 import json
-import re
 
 
 # Nominal dimensions in millimetres, short side first.
@@ -30,11 +29,11 @@ PROFILES = {
     "frame": "Рамка",
 }
 LABELS = {
-    "H14": "Изм.", "H15": "Лист", "H16": "N° докум.", "H17": "Подп.",
+    "H14": "Изм.", "H15": "Лист", "H16": "Ном. докум.", "H17": "Подп.",
     "H18": "Дата", "H33": "Зона", "H4": "Лит.", "H5": "Масса", "H6": "Масштаб",
     "H7": "Лист", "H7_DUPLEX": "Стр.", "H8": "Листов", "H35": "Вер.",
-    "H19": "Инв. N° подл.", "H20": "Подп. и дата", "H21": "Взам. инв. N°",
-    "H22": "Инв. N° дубл.", "H23": "Подп. и дата", "H24": "Справ. N°",
+    "H19": "Инв. ном. подл.", "H20": "Подп. и дата", "H21": "Взам. инв. ном.",
+    "H22": "Инв. ном. дубл.", "H23": "Подп. и дата", "H24": "Справ. ном.",
     "H25": "Перв. примен.", "H31": "Копировал", "H32": "Формат",
     "ROLE_1": "Разраб.", "ROLE_2": "Пров.", "ROLE_3": "Т. контр.",
     "ROLE_4": "", "ROLE_5": "Н. контр.", "ROLE_6": "Утв.",
@@ -44,24 +43,6 @@ BUILTIN = {
     "G8": "${##}", "G9": "${COMPANY}", "G35": "${REVISION}",
 }
 OPTIONAL = frozenset({24, 25, 27, 28, 29, 30, 33, 34, 35})
-ENGLISH = dict(zip(
-    ("Изм.", "Лист", "N° докум.", "Подп.", "Дата", "Зона", "Лит.", "Масса", "Масштаб", "Стр.",
-     "Листов", "Вер.", "Инв. N° подл.", "Подп. и дата", "Взам. инв. N°", "Инв. N° дубл.", "Справ. N°",
-     "Перв. примен.", "Копировал", "Формат", "Разраб.", "Пров.", "Т. контр.", "Н. контр.", "Утв.",
-     "Поз.", "Обозначение", "Наименование", "Кол.", "Примечание", "Поз. обозначение", "Кол.уч.",
-     "N° док.", "Стадия", "Вид док.", "Согласовано", "Лист регистрации изменений", "Номера листов (страниц)",
-     "Изменённых", "Заменённых", "Новых", "Аннулированных", "Всего листов", "Номер документа",
-     "Номер сопр. документа и дата", "Подпись"),
-    ("Rev.", "Sheet", "Doc. no.", "Sign.", "Date", "Zone", "Status", "Mass", "Scale", "Page",
-     "Sheets", "Ver.", "Original inv. no.", "Signature and date", "Replaced inv. no.", "Duplicate inv. no.",
-     "Ref. no.", "First application", "Copied by", "Format", "Designed", "Checked", "Process", "Standards",
-     "Approved", "Item", "Designation", "Name", "Qty", "Notes", "Ref. designation", "Sections", "Doc. no.",
-     "Stage", "Doc. type", "Agreed", "Change record", "Sheet (page) numbers", "Changed", "Replaced", "New",
-     "Cancelled", "Total sheets", "Document no.", "Covering document no. and date", "Signature"),
-))
-ENGLISH.update({"Строка": "Row", "Куда входит": "Used in", "Документ на поставку": "Supply document",
-                "Организация": "Organization", "Протокол и дата": "Approval record and date",
-                "Общее количество": "Total qty"})
 CUSTOMER = frozenset({27, 28, 29, 30})
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -96,7 +77,6 @@ class Settings:
     spds_approval: bool = False
     standard_layout: bool = False
     document_table: str = ""
-    english: bool = False
 
     @property
     def current(self):
@@ -231,9 +211,6 @@ class DrawingSheet:
         return f"{number(dx)} {number(dy)} {anchor}corner"
 
     def name(self, label):
-        if self.s.english:
-            label = {"Рамка": "Inner frame", "Внешняя рамка формата": "Outer outline"}.get(label, label)
-            label = re.sub(r"[^\x00-\x7f]+", " ", label).strip() or "Drawing sheet item"
         self.names[label] = index = self.names.get(label, 0) + 1
         return f"(name {quote(label if index == 1 else f'{label} ({index})')})"
 
@@ -253,12 +230,6 @@ class DrawingSheet:
 
     def text(self, value, name, x, y, width, height, anchor="rb", size=2.5,
              rotate=0, left=False):
-        if self.s.english:
-            label, separator, tail = value.partition(" ${")
-            if value.startswith("Формат "):
-                value = "Format " + value.removeprefix("Формат ")
-            else:
-                value = ENGLISH.get(label, label) + separator + tail
         if min(width, height) <= 0:
             raise ValueError(f"Графа {name} имеет пустую область.")
         turn = f" (rotate {rotate})" if rotate else ""
@@ -271,9 +242,7 @@ class DrawingSheet:
 
     def label(self, key, *position, default=None, **style):
         value = self.s.labels.get(key, LABELS.get(key, "") if default is None else default)
-        label = LABELS.get(key)
-        name = f"{key} - {ENGLISH.get(label, 'Label')}" if self.s.english else key + " · " + (label or "Надпись")
-        self.text(value, name, *position, **style)
+        self.text(value, key + " · " + (LABELS.get(key) or "Надпись"), *position, **style)
 
     def value(self, key, *position, default=None, force_empty=False, **style):
         default = BUILTIN.get(key, "") if default is None else default
@@ -284,7 +253,7 @@ class DrawingSheet:
             token = "ESKD_" + key
             self.variables[token] = value
             value = "${" + token + "}"
-        self.text(value, f"{key} - Value" if self.s.english else key + " · Значение", *position, **style)
+        self.text(value, key + " · Значение", *position, **style)
 
     def stamp(self, form, later=False, detached=False):
         even = form == "2be"
@@ -535,7 +504,7 @@ class DrawingSheet:
     def footer(self):
         if self.s.footer == "none":
             return
-        fmt = self.s.paper if self.s.english else self.s.paper.replace("A", "А").replace("x", "×")
+        fmt = self.s.paper.replace("A", "А").replace("x", "×")
         if self.s.footer == "inside":
             next_to_26 = self.s.top_vertical and self.s.top_position != "left" and (
                 self.s.top_identifier or {27, 28, 29, 34} & self.s.graphs)
@@ -578,7 +547,7 @@ class DrawingSheet:
                 self.line(start, self.h, start, self.h + 5, thick=False, name="Отметка зоны")
                 if self.s.footer != "outside" or start < self.w - 108:
                     self.line(start, 0, start, -5, thick=False, name="Отметка зоны")
-        used = [(0, 145)]
+        used = [(0, 145)] if self.s.inventory_lower else []
         used += [(167, 227)] if 24 in self.s.graphs else []
         used += [(227, 287)] if 25 in self.s.graphs else []
         free = []
@@ -648,7 +617,7 @@ class DrawingSheet:
         line(65, 0, 65, height)
         header = 0 if form == 6 else 25 if form == 5 else 30
         columns = (0, 10, 20, 30, 40, 55, 65)
-        for start, stop, label in zip(columns, columns[1:], ("Изм.", "Кол.уч.", "Лист", "N° док.", "Подп.", "Дата")):
+        for start, stop, label in zip(columns, columns[1:], ("Изм.", "Кол.уч.", "Лист", "Ном. док.", "Подп.", "Дата")):
             if start:
                 line(start, header, start, height)
             cell(label, start, stop, header, header + 5)
@@ -715,7 +684,7 @@ class DrawingSheet:
             self.item("rect", f"(start {self.coord(*xy(left, bottom), anchor)}) "
                       f"(end {self.coord(*xy(right, top), anchor)}) (linewidth 0.5)", name)
 
-        rows = ((0, 25, "Инв. N° подл.", "20"), (25, 35, "Подп. и дата", "21"), (60, 25, "Взам. инв. N°", "22"))
+        rows = ((0, 25, "Инв. ном. подл.", "20"), (25, 35, "Подп. и дата", "21"), (60, 25, "Взам. инв. ном.", "22"))
         for y, height, label, key in rows if self.s.inventory_lower else ():
             box(-12, y, -7, y + height, "SPDS side label")
             box(-7, y, 0, y + height, "SPDS side value")
@@ -836,7 +805,8 @@ class DrawingSheet:
             if s.inventory_lower or s.spds_approval:
                 self.spds_side()
             if s.footer != "none":
-                self.text("Формат " + s.paper, "SPDS format", self.w - 37, -2.5, 34, 4.4)
+                paper = s.paper.replace("A", "А").replace("x", "×")
+                self.text("Формат " + paper, "Формат СПДС", self.w - 37, -2.5, 34, 4.4)
         elif s.ink == "paper":
             if not (s.standard_layout and s.even):
                 self.inventory(first=not s.standard_layout)

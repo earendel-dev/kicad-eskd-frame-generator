@@ -1,4 +1,4 @@
-"""Create the curated English worksheet and KiCad project-template catalog."""
+"""Create Russian drawing sheets and English KiCad project-template descriptions."""
 
 from html import escape
 from pathlib import Path
@@ -14,7 +14,7 @@ def create_catalog(root):
     worksheets.mkdir(parents=True)
     templates.mkdir()
     base = {key: False for key, _ in CHECKBOXES}
-    base.update(edition="2023", top_position="auto", rules="standard", outer=True, english=True)
+    base.update(edition="2023", top_position="auto", rules="standard", outer=True)
 
     def add(name, title, form, paper="A4", orientation="portrait", **fields):
         options = base | {"form": form, "paper": paper, "orientation": orientation} | fields

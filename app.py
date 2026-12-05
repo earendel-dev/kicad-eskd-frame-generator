@@ -246,7 +246,6 @@ class FrameGenerator:
                       for key, flag in self.flags.items()}}
         if self.selection["form"] in TABLE_FORMS:
             choices["inner"] = True
-        choices["english"] = self.language.get() == "English"
         try:
             name, sheet, dimensions, variables = build_sheet(choices)
             self.generated = save_output(self.destination, name, sheet, dimensions, variables, choices["export"] == "project")

@@ -26,11 +26,11 @@ The catalog includes ESKD title blocks 1, 2, 2a and 2b, portrait A4 specificatio
 
 The PCB drawing and enclosure assembly presets use the ESKD forms 1 and 2a and set a starting document title in a generated KiCad project. Select an SPDS form for construction documentation.
 
-The alpha adds stand-alone lists of elements with optional zones (GOST 2.701-2008), a change record based on form 3 (GOST R 2.503-2023), and blank registers and text-document presets (GOST R 2.106-2019). The app produces page layouts and empty tables. Enter document and component data in KiCad. The English catalog is intended for manual testing. Organization-specific approval sheets, additional schedules, and the landscape specification table require separate layouts.
+The alpha adds stand-alone lists of elements with optional zones (GOST 2.701-2008), a change record based on form 3 (GOST R 2.503-2023), and blank registers and text-document presets (GOST R 2.106-2019). The app produces page layouts and empty tables. Enter document and component data in KiCad. Organization-specific approval sheets, additional schedules, and the landscape specification table require separate layouts.
 
 ## Template catalog and feedback
 
-The catalog archive has two directories. `drawing-sheets` contains `.kicad_wks` files for **File → Page Settings**. `project-templates` contains projects for **File → New Project from Template**. Each catalog README lists the page sizes.
+The catalog archive has two directories. `drawing-sheets` contains `.kicad_wks` files for **File → Page Settings**. `project-templates` contains projects for **File → New Project from Template**. Each catalog README lists the page sizes. Drawing sheets use Russian labels in both interface languages. Coordinate-zone letters follow GOST R 2.104-2023.
 
 To regenerate the catalog, run `python catalog.py <new-folder>`.
 

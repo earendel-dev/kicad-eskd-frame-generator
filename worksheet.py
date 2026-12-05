@@ -9,9 +9,9 @@ from eskd_layout import PAPER, DrawingSheet, Settings, number
 
 MAX_SCHEMATIC_SIDE = 3048
 MAX_PCB_SIDE = 1219.2
-DRAWING_PRESETS = {"drawing-pcb": "Printed circuit board", "drawing-enclosure": "Enclosure assembly drawing"}
-TEXT_PRESETS = {"text-note": "Explanatory note", "text-test": "Test program and procedure",
-                "text-calculation": "Calculation", "text-instructions": "Instructions", "text-table": "Table"}
+DRAWING_PRESETS = {"drawing-pcb": "Печатная плата", "drawing-enclosure": "Сборочный чертёж корпуса"}
+TEXT_PRESETS = {"text-note": "Пояснительная записка", "text-test": "Программа и методика испытаний",
+                "text-calculation": "Расчёт", "text-instructions": "Инструкция", "text-table": "Таблица"}
 TABLE_FORMS = {"spec-auto": ("text", "spec"), "spec-first": ("text-first", "spec"),
                "spec-next": ("text-next", "spec"), "parts-auto": ("text", "parts"),
                "parts-first": ("text-first", "parts"), "parts-next": ("text-next", "parts"),
@@ -107,8 +107,7 @@ def build_sheet(options):
     if not has_content:
         if not options["outer"]:
             raise ValueError("Choose at least one frame, title block or field.")
-        outline = OUTLINE_ONLY.replace("Внешняя рамка формата", "Outer outline") if options.get("english") else OUTLINE_ONLY
-        return f"eskd-{format_name}-outline-only", outline, dimensions, {}
+        return f"eskd-{format_name}-outline-only", OUTLINE_ONLY, dimensions, {}
     orientation = "landscape" if width > height else "portrait"
     settings = Settings(
         width, height, page_label, edition=options["edition"], profile=form, graphs=graphs,
@@ -120,7 +119,7 @@ def build_sheet(options):
         spds_extra=spds and form != "spds-6" and options.get("spds27", False),
         spds_approval=spds and form in {"spds-3", "spds-5"} and options.get("approval", False),
         standard_layout=options.get("rules") == "standard",
-        document_table=document_table, english=options.get("english", False),
+        document_table=document_table,
     )
     sheet = DrawingSheet(settings)
     contents = sheet.render()
