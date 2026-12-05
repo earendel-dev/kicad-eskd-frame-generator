@@ -29,6 +29,22 @@ OUTLINE_ONLY = '''(kicad_wks (version 20231118) (generator eskd_sheet)
 '''
 
 
+def standard_fields(form):
+    if form.startswith("drawing"):
+        fields = {"outer", "zones", "33", "35"}
+        return fields if form == "drawing-next" else fields | {"24", "25", "27", "28", "29", "30"}
+    if form.startswith("spds-"):
+        fields = {"outer"}
+        if form != "spds-6":
+            fields.add("spds27")
+        if form in {"spds-3", "spds-5"}:
+            fields.add("approval")
+        return fields
+    if form.startswith("text") and form != "text-next":
+        return {"outer", "24", "25", "27", "28", "29", "30"}
+    return {"outer", "24", "25"}
+
+
 def build_sheet(options):
     """Return the filename stem, worksheet, page dimensions and project text variables."""
     options = dict(options)
@@ -37,10 +53,7 @@ def build_sheet(options):
     document_table = TABLE_FORMS[form][1] if specification else ""
     spds = form.startswith("spds-")
     if options.get("rules") == "standard":
-        allowed = ({"outer", "24", "25", "27", "28", "29", "30", "zones", "33", "35"}
-                   if form.startswith("drawing") else {"outer"} if spds else {"outer", "24", "25"})
-        if form == "drawing-next":
-            allowed -= {"24", "25", "27", "28", "29", "30"}
+        allowed = standard_fields(form)
         for flag in {"zones", "24", "25", "27", "28", "29", "30", "33", "34", "35", "spds27", "approval"} - allowed:
             options[flag] = False
         options.update(edition="2023", inner=True, top_position="auto", top=form.startswith("drawing"),

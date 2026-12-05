@@ -119,12 +119,16 @@ class Settings:
         return self.width > self.height
 
     @property
+    def spds_top_binding(self):
+        return self.spds and self.paper == "A4" and self.wide
+
+    @property
     def frame_width(self):
-        return self.width - 25
+        return self.width - (10 if self.spds_top_binding else 25)
 
     @property
     def frame_height(self):
-        return self.height - 10
+        return self.height - (25 if self.spds_top_binding else 10)
 
     @property
     def paper_size(self):
@@ -133,7 +137,7 @@ class Settings:
     @property
     def top_vertical(self):
         if self.top_position != "auto":
-            return self.top_position == "right"
+            return self.top_position in {"left", "right"}
         return self.width < self.height and self.paper not in ("A4", "A5")
 
 
@@ -164,11 +168,14 @@ def validate(s):
             stamp += 10
         if stamp > 15 and 30 in s.graphs:
             stamp += 8
+        if s.profile in {"text", "text-first"} and not s.specification and {27, 28, 29} & s.graphs:
+            stamp += 14
         if s.frame_height < stamp:
             raise ValueError("The title block is too tall for the page.")
     else:
         stamp = 0
-    if s.spds and s.inventory_lower and s.frame_height < (150 if s.spds_approval else 85):
+    binding_length = s.frame_width if s.spds_top_binding else s.frame_height
+    if s.spds and binding_length < (150 if s.spds_approval else 85 if s.inventory_lower else 0):
         raise ValueError("The selected SPDS side fields are too tall for the page.")
     if not s.spds and s.inventory_lower and s.frame_height < 145:
         raise ValueError("Side fields 19–23 require 145 mm of height inside the frame.")
@@ -176,14 +183,16 @@ def validate(s):
     if s.frame_height < upper_limit:
         graph = 25 if upper_limit == 287 else 24
         raise ValueError(f"Side field {graph} requires {upper_limit} mm of height inside the frame.")
-    top_length = 137 if {27, 28, 29} & s.graphs else 70 if s.top_identifier or 34 in s.graphs else 0
+    upper_customer_fields = {27, 28, 29} & s.graphs and s.profile not in {"text", "text-first"}
+    top_length = 137 if upper_customer_fields else 70 if s.top_identifier or 34 in s.graphs else 0
     if top_length:
         depth = 21 if 34 in s.graphs else 14
         length, cross = (s.frame_height, s.frame_width) if s.top_vertical else (s.frame_width, s.frame_height)
         if length < top_length or cross < depth:
             raise ValueError("The selected upper fields do not fit the page.")
         height_used = top_length if s.top_vertical else depth
-        separate_sides = s.top_vertical and s.even and s.frame_width >= 185 + depth
+        upper_on_left = s.top_position == "left"
+        separate_sides = s.top_vertical and upper_on_left != s.even and s.frame_width >= 185 + depth
         if stamp and not separate_sides and s.frame_height < stamp + height_used:
             raise ValueError("The main title block overlaps the upper fields. Enlarge the page or move the upper fields.")
     if s.footer == "outside" and s.frame_width < (130 if s.even else 105):
@@ -193,7 +202,7 @@ def validate(s):
     if 33 in s.graphs and s.frame_width < 205:
         raise ValueError("Field 33 needs a page at least 230 mm wide.")
     if s.footer == "inside":
-        clearance = (21 if 34 in s.graphs else 14) if top_length and s.top_vertical else 0
+        clearance = (21 if 34 in s.graphs else 14) if top_length and s.top_vertical and s.top_position != "left" else 0
         if s.frame_width < 48 + clearance or s.frame_height < 14 + stamp:
             raise ValueError("The inner fields 31–32 do not fit the page.")
     if s.change_up and 33 in s.graphs and s.graphic:
@@ -208,8 +217,9 @@ class DrawingSheet:
         self.s = settings
         self.w = settings.frame_width
         self.h = settings.frame_height
-        self.left = 5 if settings.even else 20
+        self.left = 5 if settings.even or settings.spds_top_binding else 20
         self.right = 20 if settings.even else 5
+        self.top = 20 if settings.spds_top_binding else 5
         self.contents = []
         self.names = {}
         self.variables = {}
@@ -261,7 +271,9 @@ class DrawingSheet:
 
     def label(self, key, *position, default=None, **style):
         value = self.s.labels.get(key, LABELS.get(key, "") if default is None else default)
-        self.text(value, key + " · " + (LABELS.get(key) or "Надпись"), *position, **style)
+        label = LABELS.get(key)
+        name = f"{key} - {ENGLISH.get(label, 'Label')}" if self.s.english else key + " · " + (label or "Надпись")
+        self.text(value, name, *position, **style)
 
     def value(self, key, *position, default=None, force_empty=False, **style):
         default = BUILTIN.get(key, "") if default is None else default
@@ -272,7 +284,7 @@ class DrawingSheet:
             token = "ESKD_" + key
             self.variables[token] = value
             value = "${" + token + "}"
-        self.text(value, key + " · Значение", *position, **style)
+        self.text(value, f"{key} - Value" if self.s.english else key + " · Значение", *position, **style)
 
     def stamp(self, form, later=False, detached=False):
         even = form == "2be"
@@ -368,6 +380,8 @@ class DrawingSheet:
             self.changes(x, physical, height, a, form == "1", joined=not no_frame and x == 0)
             if self.s.ink == "paper" and 30 in self.s.graphs:
                 self.customer_index(x, height)
+            if text and self.s.ink == "paper" and not self.s.specification:
+                self.text_customer_fields(x, height)
         else:
             page_x = 0 if even else 175
             change_x = 120 if even else 0
@@ -429,6 +443,23 @@ class DrawingSheet:
         self.line(x + 65, base + 8, x + 185, base + 8)
         self.value("G30", x + 125, base + 4, 118, 7, size=3.5)
 
+    def text_customer_fields(self, x, height):
+        # Form 2 places customer fields above the title block, upright.
+        base = height + (8 if 30 in self.s.graphs else 0)
+        has_previous = False
+        for graph, start, end in ((27, 65, 79), (28, 79, 132), (29, 132, 175)):
+            selected = graph in self.s.graphs
+            if selected:
+                self.line(x + start, base + 14, x + end, base + 14, name=f"Field {graph}")
+                if 30 not in self.s.graphs:
+                    self.line(x + start, base, x + end, base, name=f"Field {graph}")
+                self.value(f"G{graph}", x + (start + end)/2, base + 7, end - start - 0.7, 13, size=3.5)
+            if selected or has_previous:
+                self.line(x + start, base, x + start, base + 14, name=f"Customer field boundary {graph}")
+            has_previous = selected
+        if has_previous:
+            self.line(x + 175, base, x + 175, base + 14, name="Field 29 boundary")
+
     def inventory(self, first, lower=True):
         anchor = "rb" if self.s.even else "lb"
 
@@ -462,55 +493,52 @@ class DrawingSheet:
 
     def top_designation(self, first, base=True):
         vertical = self.s.top_vertical
-        a = "rt" if vertical else "lt"
+        left = self.s.top_position == "left"
+        a = "rt" if vertical and not left else "lt"
 
         def xy(run, depth):
+            if left:
+                return depth, self.h - run
             return (self.w - depth, self.h - run) if vertical else (run, self.h - depth)
 
         def line(start, stop, name):
             self.line(*xy(*start), *xy(*stop), a, name=name)
 
-        def box(key, x1, y1, x2, y2, bottom=True, end=True, size=3.5):
-            if not self.s.inner_frame or (key != 26 and not self.s.top_identifier):
+        def box(key, x1, y1, x2, y2, top, start, size=3.5):
+            if top:
                 line((x1, y1), (x2, y1), f"Графа {key}")
+            if start:
                 line((x1, y1), (x1, y2), f"Графа {key}")
-            if bottom:
-                line((x1, y2), (x2, y2), f"Графа {key}")
-            if end:
-                line((x2, y1), (x2, y2), f"Графа {key}")
+            line((x1, y2), (x2, y2), f"Графа {key}")
+            line((x2, y1), (x2, y2), f"Графа {key}")
             field = "G" + str(key) if key != 26 or "G26" in self.s.values else "G2"
             self.value(field, *xy((x1 + x2)/2, (y1 + y2)/2), x2 - x1 - 0.7, y2 - y1 - 0.7,
-                       anchor=a, rotate=90 if vertical else 180, size=size)
+                       anchor=a, rotate=-90 if left else 90 if vertical else 180, size=size)
 
+        detached = not self.s.inner_frame
         if self.s.top_identifier and base:
-            box(26, 0, 0, 70, 14, size=5)
+            box(26, 0, 0, 70, 14, top=detached, start=detached, size=5)
         if not first:
             return
         if 34 in self.s.graphs:
-            box(34, 0, 14, 70, 21)
+            box(34, 0, 14, 70, 21, top=not self.s.top_identifier, start=detached)
+        if self.s.profile in {"text", "text-first"}:
+            return
         group = {27, 28, 29}.intersection(self.s.graphs)
-        if group:
-            if (self.h if vertical else self.w) < 137:
-                raise ValueError("Сбоку от графы 26 не помещаются графы 27–29.")
-            if 27 in group:
-                box(27, 70, 0, 84, 14)
-            elif group & {28, 29}:
-                line((84, 0), (84, 14), "Граница граф 28–29")
-            if 28 in group:
-                box(28, 84, 0, 137, 7, end=29 not in group)
-            if 29 in group:
-                box(29, 84, 7, 137, 14)
-                if 28 in group:
-                    line((137, 0), (137, 7), "Граница графы 28")
-                else:
-                    line((84, 7), (137, 7), "Граница графы 29")
+        if 27 in group:
+            box(27, 70, 0, 84, 14, top=detached, start=not self.s.top_identifier)
+        if 28 in group:
+            box(28, 84, 0, 137, 7, top=detached, start=27 not in group)
+        if 29 in group:
+            box(29, 84, 7, 137, 14, top=28 not in group, start=27 not in group)
 
     def footer(self):
         if self.s.footer == "none":
             return
         fmt = self.s.paper if self.s.english else self.s.paper.replace("A", "А").replace("x", "×")
         if self.s.footer == "inside":
-            next_to_26 = self.s.top_vertical and (self.s.top_identifier or {27, 28, 29, 34} & self.s.graphs)
+            next_to_26 = self.s.top_vertical and self.s.top_position != "left" and (
+                self.s.top_identifier or {27, 28, 29, 34} & self.s.graphs)
             stop = self.w - (21 if next_to_26 and 34 in self.s.graphs else 14 if next_to_26 else 0)
             start = stop - 48
             self.line(start, self.h, start, self.h - 14, "rt")
@@ -676,23 +704,34 @@ class DrawingSheet:
                     line(side, start, side, start + 3, False)
 
     def spds_side(self):
-        def box(left, bottom, right, top, name):
-            self.item("rect", f"(start {self.coord(left, bottom, 'lb')}) "
-                      f"(end {self.coord(right, top, 'lb')}) (linewidth 0.5)", name)
+        # Appendix Zh, figure Zh.1(c): A4 landscape has the binding strip above the frame.
+        anchor = "lt" if self.s.spds_top_binding else "lb"
+        rotate = 0 if self.s.spds_top_binding else 90
 
-        for y, height, label, key in ((0, 25, "Инв. N° подл.", "20"), (25, 35, "Подп. и дата", "21"),
-                                      (60, 25, "Взам. инв. N°", "22")):
+        def xy(x, y):
+            return (y, self.h - x) if self.s.spds_top_binding else (x, y)
+
+        def box(left, bottom, right, top, name):
+            self.item("rect", f"(start {self.coord(*xy(left, bottom), anchor)}) "
+                      f"(end {self.coord(*xy(right, top), anchor)}) (linewidth 0.5)", name)
+
+        rows = ((0, 25, "Инв. N° подл.", "20"), (25, 35, "Подп. и дата", "21"), (60, 25, "Взам. инв. N°", "22"))
+        for y, height, label, key in rows if self.s.inventory_lower else ():
             box(-12, y, -7, y + height, "SPDS side label")
             box(-7, y, 0, y + height, "SPDS side value")
-            self.text(label, "SPDS side label", -9.5, y + height / 2, height - 1, 4.4, anchor="lb", rotate=90)
-            self.value("SPDS_" + key, -3.5, y + height / 2, height - 1, 6.4, anchor="lb", rotate=90)
+            self.text(label, "SPDS side label", *xy(-9.5, y + height / 2), height - 1, 4.4, anchor=anchor, rotate=rotate)
+            self.value("SPDS_" + key, *xy(-3.5, y + height / 2), height - 1, 6.4, anchor=anchor, rotate=rotate)
         if self.s.spds_approval:
             box(-15, 85, -10, 150, "SPDS approval caption")
-            self.text("Согласовано", "SPDS approval caption", -12.5, 117.5, 64, 4.4, anchor="lb", rotate=90)
+            self.text("Согласовано", "SPDS approval caption", *xy(-12.5, 117.5), 64, 4.4, anchor=anchor, rotate=rotate)
             y = 85
             for key, height in zip((10, 11, 12, 13), (20, 20, 15, 10)):
-                box(-10, y, 0, y + height, "SPDS approval field")
-                self.value(f"SPDS_APPROVAL_{key}", -5, y + height / 2, height - 1, 9, anchor="lb", rotate=90)
+                for index in range(2):
+                    left = -10 + 5*index
+                    suffix = "_2" if index else ""
+                    box(left, y, left + 5, y + height, "SPDS approval field")
+                    self.value(f"SPDS_APPROVAL_{key}{suffix}", *xy(left + 2.5, y + height / 2),
+                               height - 1, 4.4, anchor=anchor, rotate=rotate)
                 y += height
 
     def specification_table(self, first):
@@ -772,7 +811,7 @@ class DrawingSheet:
     def render(self):
         s = self.s
         if s.cut:
-            self.border(-self.left, -5, self.w + self.right, self.h + 5, False, "Внешняя рамка формата")
+            self.border(-self.left, -5, self.w + self.right, self.h + self.top, False, "Внешняя рамка формата")
         if s.ink == "paper" and s.inner_frame:
             self.border(0, 0, self.w, self.h, True, "Рамка")
 
@@ -794,7 +833,7 @@ class DrawingSheet:
         self.visible = ""
         if s.spds:
             self.spds_stamp()
-            if s.inventory_lower:
+            if s.inventory_lower or s.spds_approval:
                 self.spds_side()
             if s.footer != "none":
                 self.text("Формат " + s.paper, "SPDS format", self.w - 37, -2.5, 34, 4.4)
@@ -815,5 +854,5 @@ class DrawingSheet:
         header = ("(kicad_wks (version 20231118) (generator eskd_sheet)\n"
                   "  (setup (textsize 2.5 2.5) (linewidth 0.25) (textlinewidth 0.25)\n"
                   f"    (left_margin {number(self.left + s.bleed)}) (right_margin {number(self.right + s.bleed)}) "
-                  f"(top_margin {number(5 + s.bleed)}) (bottom_margin {number(5 + s.bleed)}))\n")
+                  f"(top_margin {number(self.top + s.bleed)}) (bottom_margin {number(5 + s.bleed)}))\n")
         return header + "\n".join(self.contents) + "\n)\n"

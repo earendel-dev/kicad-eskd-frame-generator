@@ -5,7 +5,7 @@ import sys
 import tkinter as tk
 from tkinter import ttk
 
-from worksheet import PAPER, TABLE_FORMS, TABLE_PAPER, build_sheet, save_output
+from worksheet import PAPER, TABLE_FORMS, TABLE_PAPER, build_sheet, save_output, standard_fields
 
 
 VERSION = "0.0.3-alpha.1"
@@ -15,7 +15,7 @@ CHOICES = (
     }),
     ("paper", ("Page format", "Формат листа"), {**{name: (name, name) for name in PAPER},
                                                            "custom": ("Custom", "Спецформат")}),
-    ("orientation", ("Orientation", "Ориентация"),
+    ("orientation", ("Sheet orientation", "Ориентация листа"),
      {"portrait": ("Portrait", "Книжная"), "landscape": ("Landscape", "Альбомная")}),
     ("form", ("Main title block", "Основная надпись"), {
         "frame": ("None", "Без штампа"),
@@ -53,9 +53,11 @@ CHOICES = (
     }),
     ("edition", ("Title block edition", "Редакция основной надписи"),
      {year: (year, year) for year in ("2023", "2006", "1968")}),
-    ("top_position", ("Upper fields placement", "Размещение верхних граф"), {
-        "auto": ("Automatic", "Автоматически"), "top": ("Top edge", "Верхний край"),
-        "right": ("Right edge near the top", "Правый край вверху"),
+    ("top_position", ("Upper designation and fields", "Обозначение и графы вверху"), {
+        "auto": ("By sheet format and orientation", "По формату и ориентации листа"),
+        "top": ("Top edge, left corner", "Верхний край, левый угол"),
+        "right": ("Right edge, top corner", "Правый край, верхний угол"),
+        "left": ("Left edge, top corner", "Левый край, верхний угол"),
     }),
     ("export", ("Generate", "Что сохранить"), {
         "sheet": ("Worksheet for an existing KiCad drawing", "Форматка для существующего чертежа"),
@@ -68,8 +70,8 @@ CHECKBOXES = (
     ("24", ("Reference number (24)", "Справочный номер (24)")),
     ("25", ("First application (25)", "Первичное применение (25)")),
     ("top", ("Repeated designation (26)", "Обозначение вверху (26)")),
-    ("27", ("Customer mark (27)", "Знак госзаказчика (27)")), ("28", ("Revision approval (28)", "Утверждение литеры (28)")),
-    ("29", ("Customer approval (29)", "Утверждение заказчиком (29)")), ("34", ("Upper field 34", "Верхняя графа 34")),
+    ("27", ("Customer mark (27)", "Знак госзаказчика (27)")), ("28", ("Approval of status letter (28)", "Утверждение литеры (28)")),
+    ("29", ("Document approval (29)", "Утверждение КД заказчиком (29)")), ("34", ("Upper field 34", "Верхняя графа 34")),
     ("30", ("Customer index 30", "Индекс заказчика 30")), ("35", ("Revision 35", "Версия 35")),
     ("footer", ("Footer fields 31–32", "Нижние графы 31–32")),
     ("zones", ("Coordinate zones", "Координатные зоны")),
@@ -225,15 +227,13 @@ class FrameGenerator:
         if specification:
             for key in ("inner", "top", "27", "28", "29", "30", "33", "34", "footer_inside", "zones"):
                 available_fields[key] = False
-        available_fields["30"] = form in {"drawing", "drawing-first", "drawing-all", "text", "text-first"}
+        available_fields["30"] = (form.startswith("drawing") and form != "drawing-next"
+                                  or form.startswith("text") and form != "text-next")
         available_fields["33"] = form.startswith("drawing")
         available_fields["35"] = not spds and form != "frame" and self.selection["edition"] == "2023"
         available_fields["footer_inside"] &= self.selection["edition"] == "2023"
         if standard:
-            allowed = ({"outer", "24", "25", "27", "28", "29", "30", "zones", "33", "35"}
-                       if form.startswith("drawing") else {"outer"} if spds else {"outer", "24", "25"})
-            if form == "drawing-next":
-                allowed -= {"24", "25", "27", "28", "29", "30"}
+            allowed = standard_fields(form)
             if self.selection["paper"] in {"A4", "A5"}:
                 allowed -= {"zones", "33"}
             available_fields = {key: value and key in allowed for key, value in available_fields.items()}

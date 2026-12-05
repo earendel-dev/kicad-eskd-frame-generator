@@ -39,15 +39,16 @@ def create_catalog(root):
             prefix = f"{paper.lower()}-{orientation}"
             entries.append(add(f"{prefix}-drawing", "Drawing: first and later sheets", "drawing", paper, orientation))
             if paper in {"A4", "A3"}:
-                entries.append(add(f"{prefix}-first-application", "Drawing with first-application field", "drawing", paper,
-                                   orientation, **{"25": True}))
+                entries.append(add(f"{prefix}-first-application", "Drawing with reference number and first application",
+                                   "drawing", paper, orientation, **{"24": True, "25": True}))
             if paper != "A4":
                 entries.append(add(f"{prefix}-zoned", "Drawing with coordinate zones", "drawing", paper, orientation,
                                    zones=True, **{"33": True}))
     entries.extend([
         add("a4-pcb", "Printed circuit board", "drawing-pcb"),
         add("a4-enclosure", "Enclosure assembly drawing", "drawing-enclosure"),
-        add("a4-customer-approval", "Drawing with customer approval fields", "drawing", **{str(n): True for n in (25, 27, 28, 29, 30)}),
+        add("a4-customer-approval", "Drawing with customer approval fields", "drawing", **{str(n): True for n in (24, 25, 27, 28, 29, 30)}),
+        add("a4-text-customer-approval", "Text document with customer approval fields", "text", **{str(n): True for n in (27, 28, 29, 30)}),
         add("a4-text", "Text document: first and later sheets", "text"),
         add("a4-text-odd", "Text document: odd duplex sheet", "duplex-odd"),
         add("a4-text-even", "Text document: even duplex sheet", "duplex-even"),
@@ -67,6 +68,9 @@ def create_catalog(root):
     ])
     for form in (3, 4, 5, 6):
         entries.append(add(f"a4-spds-form-{form}", f"SPDS title block form {form}", f"spds-{form}"))
+    entries.append(add("a4-spds-form-3-approval", "SPDS form 3 with side approval table", "spds-3", approval=True))
+    entries.append(add("a4-landscape-spds-form-3-approval", "SPDS form 3 with top binding and approval table",
+                       "spds-3", orientation="landscape", approval=True))
     heading = "| File or template | Purpose | Page size |\n| --- | --- | --- |\n"
     listing = heading + "\n".join(entries) + "\n"
     (worksheets / "README.md").write_text("# Drawing sheets\n\nSelect a worksheet in KiCad **File → Page Settings**. "
