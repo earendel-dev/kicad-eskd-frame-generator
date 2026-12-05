@@ -1,0 +1,6 @@
+.build/
+.venv/
+__pycache__/
+dist/
+eskd-*.kicad_wks
+eskd-*/
