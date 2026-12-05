@@ -724,6 +724,8 @@ class DrawingSheet:
             if x < self.w:
                 self.line(x, bottom, x, self.h, "lt", name="Specification column")
         self.line(0, header, self.w, header, "lt", name="Specification header baseline")
+        if self.w > 185:
+            self.line(0, bottom, self.w - 185, bottom, "lt", name="Table lower edge")
         row_count = int((header - bottom) // 8)
         for row in range(1, row_count):
             y = bottom + (header - bottom) * row / row_count
