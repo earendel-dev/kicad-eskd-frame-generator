@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" role="img" aria-labelledby="title desc">
+  <title id="title">ESKD form 1 field guide for KiCad</title>
+  <desc id="desc">Fields 1–35. Blue fields use Page Settings, green fields use project variables and yellow fields use automatic sheet numbers.</desc>
+
+  <rect x="0" y="0" width="1200" height="860" fill="#ffffff"/>
+  <text x="32" y="47" text-anchor="start" font-family="Arial, sans-serif" font-size="29" fill="#173149" font-weight="bold">ESKD   /   Form 1</text>
+  <rect x="414" y="28" width="21" height="21" fill="#e3f2ff"/>
+  <text x="444" y="45" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#173149">Page Settings</text>
+  <rect x="632" y="28" width="21" height="21" fill="#e3f6ef"/>
+  <text x="662" y="45" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#173149">Project variables</text>
+  <rect x="861" y="28" width="21" height="21" fill="#fff0c9"/>
+  <text x="891" y="45" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#173149">Sheet numbering · auto</text>
+  <text x="32" y="93" text-anchor="start" font-family="Arial, sans-serif" font-size="21" fill="#173149" font-weight="bold">Upper fields</text>
+  <rect x="32" y="110" width="690" height="110" fill="#e3f6ef"/>
+  <rect x="32" y="110" width="330" height="70" fill="#e3f2ff"/>
+  <rect x="362" y="180" width="360" height="40" fill="#ffffff"/>
+  <path fill="none" stroke="#234158" stroke-width="2" d="M32 110H722V180H32ZM362 110V220H32V180M444 110V180M444 145H722"/>
+  <text x="197" y="141" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" fill="#075ca1" font-weight="bold">26</text>
+  <text x="197" y="164" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Repeats designation (2)</text>
+  <text x="403" y="141" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">27</text>
+  <text x="403" y="164" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Mark</text>
+  <text x="583" y="134" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">28   Letter approval</text>
+  <text x="583" y="169" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">29   Design approval</text>
+  <text x="197" y="207" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">34   Inventor certificates</text>
+  <text x="760" y="124" text-anchor="start" font-family="Arial, sans-serif" font-size="21" fill="#173149" font-weight="bold">Reading the numbers</text>
+  <text x="760" y="157" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#173149">11_1   →   ESKD_G11_1   →   Designer</text>
+  <text x="760" y="185" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#173149">Signature rows run from top to bottom.</text>
+  <text x="760" y="211" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#173149">Change rows run from bottom to top.</text>
+  <text x="32" y="266" text-anchor="start" font-family="Arial, sans-serif" font-size="21" fill="#173149" font-weight="bold">Title block</text>
+  <rect x="478" y="246" width="690" height="46" fill="#e3f6ef"/>
+  <path fill="none" stroke="#234158" stroke-width="2" d="M478 292V246H1168V292"/>
+  <text x="823" y="276" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">30    Customer index</text>
+  <rect x="32" y="292" width="446" height="150" fill="#e3f6ef"/>
+  <rect x="32" y="412" width="446" height="30" fill="#f0f4f7"/>
+  <rect x="126" y="442" width="352" height="180" fill="#e3f6ef"/>
+  <rect x="478" y="292" width="690" height="90" fill="#e3f2ff"/>
+  <rect x="1102" y="292" width="66" height="30" fill="#f0f4f7"/>
+  <rect x="478" y="382" width="380" height="150" fill="#e3f2ff"/>
+  <rect x="478" y="532" width="380" height="90" fill="#e3f6ef"/>
+  <rect x="858" y="382" width="310" height="30" fill="#f0f4f7"/>
+  <rect x="858" y="412" width="310" height="90" fill="#e3f6ef"/>
+  <rect x="858" y="502" width="310" height="30" fill="#fff0c9"/>
+  <rect x="858" y="532" width="310" height="90" fill="#e3f2ff"/>
+  <path fill="none" stroke="#688091" stroke-width="1" d="M32 322H478M32 352H478M32 382H478M32 412H478M126 472H478M126 502H478M126 532H478M126 562H478M126 592H478M1102 322H1168M858 412H1168M888 412V502M918 412V502"/>
+  <path fill="none" stroke="#234158" stroke-width="2" d="M32 292H1168V622H126V442H32ZM32 442H478M126 292V442M168 292V442M226 292V622M340 292V622M408 292V622M478 292V622M478 382H1168M1102 292V382M478 532H1168M858 382V622M948 382V502M1048 382V502M858 502H1168M988 502V532"/>
+  <text x="79" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">33</text>
+  <text x="79" y="433" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Zone</text>
+  <text x="147" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">14</text>
+  <text x="147" y="433" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Rev.</text>
+  <text x="197" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">15</text>
+  <text x="197" y="433" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Sheet</text>
+  <text x="283" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">16</text>
+  <text x="283" y="433" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Document No.</text>
+  <text x="374" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">17</text>
+  <text x="374" y="433" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Sign.</text>
+  <text x="443" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">18</text>
+  <text x="443" y="433" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Date</text>
+  <text x="176" y="463" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Designer</text>
+  <text x="283" y="463" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">11_1</text>
+  <text x="374" y="463" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">12</text>
+  <text x="443" y="463" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">13</text>
+  <text x="176" y="493" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Checked</text>
+  <text x="283" y="493" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">11_2</text>
+  <text x="374" y="493" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">12</text>
+  <text x="443" y="493" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">13</text>
+  <text x="176" y="523" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Tech. check</text>
+  <text x="283" y="523" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">11_3</text>
+  <text x="374" y="523" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">12</text>
+  <text x="443" y="523" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">13</text>
+  <text x="176" y="553" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">10_4</text>
+  <text x="283" y="553" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">11_4</text>
+  <text x="374" y="553" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">12</text>
+  <text x="443" y="553" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">13</text>
+  <text x="176" y="583" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Standards</text>
+  <text x="283" y="583" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">11_5</text>
+  <text x="374" y="583" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">12</text>
+  <text x="443" y="583" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">13</text>
+  <text x="176" y="613" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Approved</text>
+  <text x="283" y="613" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">11_6</text>
+  <text x="374" y="613" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">12</text>
+  <text x="443" y="613" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">13</text>
+  <text x="78" y="466" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">10</text>
+  <text x="78" y="488" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Role</text>
+  <path fill="none" stroke="#688091" stroke-width="1" d="M101 457H121L115 452M121 457L115 462"/>
+  <text x="790" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" fill="#075ca1" font-weight="bold">2    Designation</text>
+  <text x="790" y="359" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Comment 1</text>
+  <text x="1135" y="313" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#173149">Rev.</text>
+  <text x="1135" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" fill="#075ca1" font-weight="bold">35</text>
+  <text x="668" y="416" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" fill="#075ca1" font-weight="bold">1    Title</text>
+  <text x="668" y="451" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#173149" font-style="italic">Example module assembly</text>
+  <text x="668" y="480" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#173149" font-style="italic">with two</text>
+  <text x="668" y="508" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#173149" font-style="italic">indicator lights</text>
+  <text x="668" y="584" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">3    Material</text>
+  <text x="903" y="404" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Letter</text>
+  <text x="998" y="404" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Mass</text>
+  <text x="1108" y="404" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Scale</text>
+  <text x="873" y="465" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">4</text>
+  <text x="903" y="465" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">4</text>
+  <text x="933" y="465" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">4</text>
+  <text x="998" y="465" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">5</text>
+  <text x="1108" y="465" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">6</text>
+  <text x="923" y="524" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#965609" font-weight="bold">Sheet   7</text>
+  <text x="1078" y="524" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#965609" font-weight="bold">Sheets   8</text>
+  <text x="1013" y="584" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" fill="#075ca1" font-weight="bold">9    Company</text>
+  <text x="678" y="655" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">31    Copied by</text>
+  <text x="1064" y="655" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">32    Format</text>
+  <text x="32" y="711" text-anchor="start" font-family="Arial, sans-serif" font-size="21" fill="#173149" font-weight="bold">Side fields   /   bottom to top</text>
+  <rect x="32" y="729" width="156" height="37" fill="#f0f4f7"/>
+  <rect x="32" y="766" width="156" height="44" fill="#e3f6ef"/>
+  <text x="110" y="754" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Original ID</text>
+  <text x="110" y="795" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">19</text>
+  <rect x="188" y="729" width="157" height="37" fill="#f0f4f7"/>
+  <rect x="188" y="766" width="157" height="44" fill="#e3f6ef"/>
+  <text x="266.5" y="754" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Sign. and date</text>
+  <text x="266.5" y="795" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">20</text>
+  <rect x="345" y="729" width="166" height="37" fill="#f0f4f7"/>
+  <rect x="345" y="766" width="166" height="44" fill="#e3f6ef"/>
+  <text x="428" y="754" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Replaced ID</text>
+  <text x="428" y="795" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">21</text>
+  <rect x="511" y="729" width="158" height="37" fill="#f0f4f7"/>
+  <rect x="511" y="766" width="158" height="44" fill="#e3f6ef"/>
+  <text x="590" y="754" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Duplicate ID</text>
+  <text x="590" y="795" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">22</text>
+  <rect x="669" y="729" width="157" height="37" fill="#f0f4f7"/>
+  <rect x="669" y="766" width="157" height="44" fill="#e3f6ef"/>
+  <text x="747.5" y="754" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Sign. and date</text>
+  <text x="747.5" y="795" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">23</text>
+  <rect x="826" y="729" width="159" height="37" fill="#f0f4f7"/>
+  <rect x="826" y="766" width="159" height="44" fill="#e3f6ef"/>
+  <text x="905.5" y="754" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">Reference No.</text>
+  <text x="905.5" y="795" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">24</text>
+  <rect x="985" y="729" width="183" height="37" fill="#f0f4f7"/>
+  <rect x="985" y="766" width="183" height="44" fill="#e3f6ef"/>
+  <text x="1076.5" y="754" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#173149">First use</text>
+  <text x="1076.5" y="795" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" fill="#086857" font-weight="bold">25</text>
+  <path fill="none" stroke="#234158" stroke-width="2" d="M32 729H1168V810H32ZM32 766H1168M188 729V810M345 729V810M511 729V810M669 729V810M826 729V810M985 729V810"/>
+  <text x="32" y="843" text-anchor="start" font-family="Arial, sans-serif" font-size="16" fill="#173149">Available fields depend on the edition and selected options. Side fields are shown horizontally for clarity. Diagram not to scale.</text>
+</svg>
